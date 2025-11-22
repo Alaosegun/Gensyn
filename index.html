@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gensyn Jump</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: #0a0a0a;
+      background-image: url(./images/brand-tool-export\ \(3\).png) ;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      inset: 0;
+      z-index: -2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #fad7d1;
+      
+    
+    }
+
+    body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url(./images/brand-tool-export\ \(3\).png);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(4px);
+  z-index: -1;
+}
+
+    @font-face {
+      font-family: font;
+      src: url(./fonnts.com-Aeonik-Bold.ttf);
+    }
+    
+    .game-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      border-radius: 1rem;
+      background: rgba(10, 10, 10, 0.8);
+    }
+    .hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(35, 8, 0, 0.8);
+      backdrop-filter: blur(6px);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 14px; 
+      line-height: 1.4;
+      border: 1px solid rgba(250, 215, 209, 0.3);
+      color: #fad7d1;
+    }
+    .hud div {
+      margin: 2px 0;
+    }
+    .btn {
+      padding: 18px 40px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #fad7d1, #ffffff);
+      border: none;
+      color: #230800;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 25px rgba(250, 215, 209, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 5px 25px rgba(250, 215, 209, 0.4);
+      }
+      50% {
+        box-shadow: 0 5px 40px rgba(250, 215, 209, 0.8);
+      }
+    }
+    .btn:hover {
+      transform: scale(1.1) translateY(-3px);
+      box-shadow: 0 10px 40px rgba(250, 215, 209, 0.8);
+      background: linear-gradient(135deg, #ffffff, #fad7d1);
+    }
+    .btn:active {
+      transform: scale(1.05) translateY(-1px);
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(35, 8, 0, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      flex-direction: column;
+      text-align: center;
+    }
+    .overlay h1, .overlay h2 {
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #fad7d1, #ffffff, #fad7d1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2rem;
+      font-weight: 900;
+      animation: titleGlow 2s ease-in-out infinite;
+      text-shadow: 0 0 20px rgba(250, 215, 209, 0.5);
+      letter-spacing: 3px;
+    }
+    @keyframes titleGlow {
+      0%, 100% {
+        filter: brightness(1);
+        transform: scale(1);
+      }
+      50% {
+        filter: brightness(1.2);
+        transform: scale(1.02);
+      }
+    }
+    .info {
+      color: #fad7d1;
+      font-size: 1.1rem;
+      margin-top: 5px;
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease-out;
+      font-weight: 300;
+      letter-spacing: 1px;
+      opacity: 0.9;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .logo{
+      width: 8rem;
+      animation: float 3s ease-in-out infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+    .character-select {
+      display: flex;
+      gap: 30px;
+      margin: 30px 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .character-option {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid rgba(250, 215, 209, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      background: rgba(10, 10, 10, 0.6);
+      backdrop-filter: blur(10px);
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .character-option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(250, 215, 209, 0.15), rgba(250, 215, 209, 0.05));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 0;
+    }
+    .character-option:hover::before {
+      opacity: 1;
+    }
+    .character-option:hover {
+      transform: translateY(-5px);
+      border-color: rgba(250, 215, 209, 0.5);
+      box-shadow: 0 8px 25px rgba(250, 215, 209, 0.3);
+    }
+    .character-option.selected {
+      border-color: #fad7d1;
+      background: rgba(250, 215, 209, 0.1);
+      box-shadow: 0 0 30px rgba(250, 215, 209, 0.5), inset 0 0 20px rgba(250, 215, 209, 0.05);
+      transform: translateY(-3px);
+    }
+    .character-option.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #fad7d1;
+      color: #230800;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      z-index: 2;
+    }
+    .character-option img {
+      width: 140px;
+      height: 140px;
+      display: block;
+      border-radius: 15px;
+      object-fit: contain;
+      background: rgba(250, 215, 209, 0.05);
+      padding: 10px;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    .character-option:hover img {
+      transform: scale(1.1);
+    }
+    .character-option p {
+      margin: 15px 0 0;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      color: #fad7d1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      z-index: 1;
+    }
+    .select-title {
+      font-size: 1.1rem;
+      color: #fad7d1;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+    .character-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(35, 8, 0, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 10px 60px rgba(0, 0, 0, 0.8);
+      z-index: 10;
+      max-width: 600px;
+      width: 90%;
+      border: 2px solid rgba(250, 215, 209, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .character-popup h2 {
+      margin: 0 0 30px;
+      background: linear-gradient(135deg, #fad7d1, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2rem;
+      text-align: center;
+    }
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(5px);
+      z-index: 9;
+    }
+    @media (max-width: 768px) {
+    canvas {
+      width: 320px;
+      height: 500px;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .overlay h1, .overlay h2 {
+      font-size: 1.8rem;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-size: 1rem;
+    }
+
+    .hud {
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+
+    .character-popup {
+      width: 95%;
+      padding: 25px 20px;
+      border-radius: 20px;
+    }
+
+    .character-popup h2 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .character-select {
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .character-option {
+      padding: 15px;
+      min-width: 110px;
+    }
+
+    .character-option img {
+      width: 90px;
+      height: 90px;
+    }
+
+    .character-option p {
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+  }
+
+  /* 📱 VERY SMALL SCREENS */
+  @media (max-width: 480px) {
+    canvas {
+      width: 97vw;
+      height: 97vh;
+    }
+    .overlay h1, .overlay h2 {
+      margin-bottom: 10px;
+      background: whitesmoke;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2rem;
+    }
+    .info {
+      color: #f7a89a;
+      font-size: 1.4rem;
+      margin-top: 8px;
+    }
+
+    .character-popup {
+      width: 95%;
+      padding: 20px 15px;
+      border-radius: 15px;
+    }
+
+    .character-popup h2 {
+      font-size: 1.3rem;
+      margin-bottom: 15px;
+    }
+
+    .character-select {
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .character-option {
+      padding: 12px;
+      min-width: 100px;
+    }
+
+    .character-option img {
+      width: 80px;
+      height: 80px;
+      padding: 8px;
+    }
+
+    .character-option p {
+      font-size: 0.75rem;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .character-option.selected::after {
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      top: 5px;
+      right: 5px;
+    }
+    
+  }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <canvas id="gameCanvas" width="450" height="800"></canvas>
+
+    <div class="hud">
+      <div id="score">Score: 0</div>
+      <div id="height">Height: 0m</div>
+      <div id="time">Time: 0s</div>
+      <div id="best">Best: 0</div>
+    </div>
+
+    <div id="menu" class="overlay">
+    <img class="logo" src="./images/logo.gif" alt="">
+      <h1>Gensyn Bounce</h1>
+      <p class="info">Jump, Boost, Soar! </p>
+      <button class="btn" id="startBtn">Start Game</button>
+    </div>
+
+    <div id="characterPopup" style="display:none;">
+      <div class="popup-overlay"></div>
+      <div class="character-popup">
+        <h2>Choose Your Character</h2>
+        <div class="character-select">
+          <div class="character-option selected" data-character="ant">
+            <img src="images/ant.png" alt="Ant">
+            <!-- <p>Ant</p> -->
+          </div>
+          <div class="character-option" data-character="bee">
+            <img src="images/bee.png" alt="Bee">
+            <!-- <p>Bee</p> -->
+          </div>
+          <div class="character-option" data-character="robot">
+            <img src="images/robot.png" alt="Robot">
+            <!-- <p>Robot</p> -->
+          </div>
+        </div>
+        <button class="btn" id="confirmCharacter" style="margin-top: 30px; width: 100%;">Confirm</button>
+      </div>
+    </div>
+
+    <div id="gameOver" class="overlay" style="display:none;">
+      <h2>Game Over</h2>
+      <div id="finalStats"></div>
+      <button class="btn" id="restartBtn">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+  
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const confirmCharacter = document.getElementById("confirmCharacter");
+    const menu = document.getElementById("menu");
+    const gameOverScreen = document.getElementById("gameOver");
+    const characterPopup = document.getElementById("characterPopup");
+    const finalStats = document.getElementById("finalStats");
+  
+    const scoreDisplay = document.getElementById("score");
+    const heightDisplay = document.getElementById("height");
+    const timeDisplay = document.getElementById("time");
+    const bestDisplay = document.getElementById("best");
+  
+    let gameState = "menu";
+    let highScore = 0;
+    let game, keys = {};
+    let isMobile = window.innerWidth < 768; // 📱 Detect mobile
+    let selectedCharacter = "ant"; // Default character
+  
+    // 🟡 Player image (will be set based on selection)
+    const playerImage = new Image();
+    playerImage.src = "images/ant.png"; // default
+  
+    // Character selection handler
+    const characterOptions = document.querySelectorAll(".character-option");
+    characterOptions.forEach(option => {
+      option.addEventListener("click", () => {
+        characterOptions.forEach(opt => opt.classList.remove("selected"));
+        option.classList.add("selected");
+        selectedCharacter = option.getAttribute("data-character");
+        playerImage.src = `images/${selectedCharacter}.png`;
+      });
+    });
+  
+    // 🎵 Background Music Setup
+    const bgMusic = new Audio("sound/kendrick.mp3");
+    bgMusic.loop = true;
+    bgMusic.volume = 0.5; // Slightly reduced volume
+  
+    function fadeInMusic() {
+      if (bgMusic.paused) {
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {
+          console.log("User interaction required to start audio");
+        });
+      }
+    }
+  
+    function initGame() {
+      const isMobile = window.innerWidth < 768; // detect again for resizing
+  
+      game = {
+        player: {
+          x: canvas.width / 2,
+          y: 300,
+          vx: 0,
+          vy: 0,
+          w: isMobile ? 120 : 90,   // 📱 Larger player on mobile
+          h: isMobile ? 130 : 100,
+          grounded: false,
+        },
+        platforms: [],
+        camera: { y: 0 },
+        score: 0,
+        maxHeight: 0,
+        startTime: Date.now(),
+      };
+  
+   
+      const baseY = 500;
+      for (let i = 0; i < 10; i++) {
+        game.platforms.push({
+          x: Math.random() * (canvas.width - 100),
+          y: baseY - i * 80,
+          w: 80 + Math.random() * 40,
+          h: 15,
+          type: Math.random() > 0.8 ? "boost" : "normal",
+        });
+      }
+  
+      
+      const firstPlat = game.platforms[0];
+      game.player.y = firstPlat.y - game.player.h - 5;
+      game.player.x = firstPlat.x + firstPlat.w / 2 - game.player.w / 2;
+      game.player.vy = 0;
+      game.player.grounded = true;
+    }
+  
+    function startGame() {
+      menu.style.display = "none";
+      gameOverScreen.style.display = "none";
+      characterPopup.style.display = "none";
+      initGame();
+      gameState = "playing";
+      fadeInMusic(); // 🎶 Start or resume music
+      requestAnimationFrame(loop);
+    }
+
+    function showCharacterSelection() {
+      menu.style.display = "none";
+      characterPopup.style.display = "block";
+    }
+  
+    function endGame() {
+      gameState = "gameOver";
+      if (game.score > highScore) highScore = game.score;
+      bestDisplay.textContent = "Best: " + highScore;
+      finalStats.innerHTML = `
+        <p>Final Score: <b>${game.score}</b></p>
+        <p>Max Height: <b>${game.maxHeight}m</b></p>
+        <p>Time: <b>${((Date.now() - game.startTime) / 1000).toFixed(1)}s</b></p>
+      `;
+      gameOverScreen.style.display = "flex";
+    }
+  
+    function loop() {
+      if (gameState !== "playing") return;
+  
+      const dt = 1;
+      const p = game.player;
+  
+      if (keys["ArrowLeft"] || keys["a"]) p.vx = -6;
+      else if (keys["ArrowRight"] || keys["d"]) p.vx = 6;
+      else p.vx *= 0.85;
+  
+      if (!p.grounded) p.vy += 0.8 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+  
+      if (p.x < -p.w) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = -p.w;
+  
+      p.grounded = false;
+      for (const plat of game.platforms) {
+        if (
+          p.vy > 0 &&
+          p.x + p.w > plat.x &&
+          p.x < plat.x + plat.w &&
+          p.y + p.h > plat.y &&
+          p.y + p.h < plat.y + plat.h + 10
+        ) {
+          p.y = plat.y - p.h;
+          p.vy = plat.type === "boost" ? -22 : -15;
+          p.grounded = true;
+          const platformScore = Math.floor(-plat.y / 80);
+          if (platformScore > game.score) game.score = platformScore;
+        }
+      }
+  
+      if (p.y < canvas.height / 2) game.camera.y = p.y - canvas.height / 2;
+  
+      const currentHeight = Math.max(0, Math.floor(-game.camera.y / 10));
+      if (currentHeight > game.maxHeight) game.maxHeight = currentHeight;
+  
+      const highestY = Math.min(...game.platforms.map(pl => pl.y));
+      if (highestY > game.camera.y - canvas.height) {
+        game.platforms.push({
+          x: Math.random() * (canvas.width - 100),
+          y: highestY - 80,
+          w: 80 + Math.random() * 40,
+          h: 15,
+          type: Math.random() > 0.85 ? "boost" : "normal",
+        });
+      }
+  
+      game.platforms = game.platforms.filter(p => p.y < game.camera.y + canvas.height + 100);
+  
+      if (p.y > game.camera.y + canvas.height) {
+        endGame();
+        return;
+      }
+  
+      scoreDisplay.textContent = "Score: " + game.score;
+      heightDisplay.textContent = "Height: " + game.maxHeight + "m";
+      timeDisplay.textContent = "Time: " + ((Date.now() - game.startTime) / 1000).toFixed(1) + "s";
+  
+      draw();
+      requestAnimationFrame(loop);
+    }
+  
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, "rgba(10, 10, 10, 0.7)");
+      gradient.addColorStop(1, "rgba(35, 8, 0, 0.5)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+      ctx.save();
+      ctx.translate(0, -game.camera.y);
+  
+      game.platforms.forEach(plat => {
+        if (plat.type === "boost") {
+          ctx.fillStyle = "#ae776d";
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = "#ae776d";
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowBlur = 5;
+          ctx.shadowColor = "rgba(255, 255, 255, 0.5)";
+        }
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+        ctx.shadowBlur = 0;
+      });
+  
+      const p = game.player;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+  
+      if (playerImage.complete) {
+        ctx.beginPath();
+        ctx.arc(p.w / 2, p.h / 2, p.w / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(playerImage, 0, 0, p.w, p.h);
+      } else {
+        ctx.fillStyle = "#fad7d1";
+        ctx.fillRect(0, 0, p.w, p.h);
+      }
+  
+      ctx.restore();
+      ctx.restore();
+    }
+  
+    // 🎮 Keyboard Controls
+    window.addEventListener("keydown", e => {
+      keys[e.key] = true;
+      if (e.key === " " && game.player.grounded) {
+        game.player.vy = -15;
+        game.player.grounded = false;
+      }
+    });
+    window.addEventListener("keyup", e => (keys[e.key] = false));
+  
+    // 📱 Touch Controls for Mobile
+    let touchStartX = null;
+    canvas.addEventListener("touchstart", e => {
+      touchStartX = e.touches[0].clientX;
+      if (game.player.grounded) {
+        game.player.vy = -15;
+        game.player.grounded = false;
+      }
+    });
+    canvas.addEventListener("touchmove", e => {
+      const dx = e.touches[0].clientX - touchStartX;
+      if (dx > 30) {
+        keys["ArrowRight"] = true;
+        keys["ArrowLeft"] = false;
+      } else if (dx < -30) {
+        keys["ArrowLeft"] = true;
+        keys["ArrowRight"] = false;
+      }
+    });
+    canvas.addEventListener("touchend", () => {
+      keys["ArrowLeft"] = false;
+      keys["ArrowRight"] = false;
+    });
+  
+    // Start and Restart Buttons
+    startBtn.addEventListener("click", showCharacterSelection);
+    confirmCharacter.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", showCharacterSelection);
+  </script>
+  
+</body>
+</html>
